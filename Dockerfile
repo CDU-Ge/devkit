@@ -1,5 +1,3 @@
-# syntax=docker/dockerfile:1.7
-
 FROM node:24 AS node
 FROM oven/bun@sha256:e10577f0db68676a7024391c6e5cb4b879ebd17188ab750cf10024a6d700e5c4 AS bun
 FROM ghcr.io/astral-sh/uv:latest AS uv
@@ -16,15 +14,12 @@ ARG no_proxy
 
 USER root
 
+COPY --from=node /usr/local/ /usr/local/
 COPY --from=uv /uv /uvx /usr/local/bin/
-COPY --from=node /usr/local/bin/node /usr/local/bin/
-COPY --from=node /usr/local/bin/corepack /usr/local/bin/
-COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bunx /usr/local/bin/
 
 RUN set -eux; \
-    ln -sf /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm; \
-    ln -sf /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx; \
+    rm -f /usr/local/bin/yarn /usr/local/bin/yarnpkg /usr/local/bin/pnpm /usr/local/bin/pnpx; \
     corepack enable; \
     node --version; \
     npm --version; \
