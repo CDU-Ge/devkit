@@ -1,4 +1,9 @@
-IMAGE ?= devkit:latest
+IMAGE_NAME ?= devkit
+TAG ?= latest
+IMAGE ?= $(IMAGE_NAME):$(TAG)
+REGISTRY ?= registry.vincentge.top
+REMOTE_PREFIX ?= cdulabs
+REMOTE_IMAGE ?= $(REGISTRY)/$(REMOTE_PREFIX)/$(IMAGE_NAME):$(TAG)
 DOCKER ?= docker
 DOCKERFILE ?= Dockerfile
 CONTEXT ?= .
@@ -25,13 +30,19 @@ DOCKER_ENV := \
 
 PLATFORM_ARG := $(if $(PLATFORM),--platform $(PLATFORM))
 
-.PHONY: build build-no-cache print-build-args
+.PHONY: build build-no-cache publish push print-build-args
 
 build:
 	$(DOCKER_ENV) $(DOCKER) build $(PLATFORM_ARG) -f $(DOCKERFILE) -t $(IMAGE) $(BUILD_ARGS) $(CONTEXT)
 
 build-no-cache:
 	$(DOCKER_ENV) $(DOCKER) build --no-cache $(PLATFORM_ARG) -f $(DOCKERFILE) -t $(IMAGE) $(BUILD_ARGS) $(CONTEXT)
+
+publish: push
+
+push:
+	$(DOCKER) tag $(IMAGE) $(REMOTE_IMAGE)
+	$(DOCKER) push $(REMOTE_IMAGE)
 
 print-build-args:
 	@printf '%s\n' "$(BUILD_ARGS)"
